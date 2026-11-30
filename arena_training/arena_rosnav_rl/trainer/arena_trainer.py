@@ -309,6 +309,7 @@ class ArenaTrainer[EnvironmentType: ClosableEnvironment](ABC):
         # Start from whatever the user set in the YAML (preserves normalize,
         # normalizer, and any other overrides), then stamp in the
         # values that must always come from the robot desc and the action space.
+        arm = arm_spaces[0] if arm_spaces else None
         parameters = self.config.agent_config.parameters.model_copy(
             update=dict(
                 laser_num_beams=laser.num_beams,
@@ -319,6 +320,10 @@ class ArenaTrainer[EnvironmentType: ClosableEnvironment](ABC):
                 max_linear_vel=linear[1],
                 min_angular_vel=angular[0],
                 max_angular_vel=angular[1],
+                arm_controller=arm.controller if arm else None,
+                arm_joint_names=arm.joint_names if arm else [],
+                arm_position_limits=arm.position_limits if arm else [],
+                arm_velocity_limits=arm.velocity_limits if arm else [],
                 min_translational_vel=lateral[0],
                 max_translational_vel=lateral[1],
                 robot_radius=robot_desc.radius,
