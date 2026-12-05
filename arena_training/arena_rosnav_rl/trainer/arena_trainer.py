@@ -309,29 +309,40 @@ class ArenaTrainer[EnvironmentType: ClosableEnvironment](ABC):
         # Start from whatever the user set in the YAML (preserves normalize,
         # normalizer, and any other overrides), then stamp in the
         # values that must always come from the robot desc and the action space.
-        arm = arm_spaces[0] if arm_spaces else None
-        parameters = self.config.agent_config.parameters.model_copy(
-            update=dict(
-                laser_num_beams=laser.num_beams,
-                laser_angle_min=laser.angle.min,
-                laser_angle_increment=laser.angle.increment,
-                laser_max_range=laser.range,
-                min_linear_vel=linear[0],
-                max_linear_vel=linear[1],
-                min_angular_vel=angular[0],
-                max_angular_vel=angular[1],
-                arm_controller=arm.controller if arm else None,
-                arm_joint_names=arm.joint_names if arm else [],
-                arm_position_limits=arm.position_limits if arm else [],
-                arm_velocity_limits=arm.velocity_limits if arm else [],
-                min_translational_vel=lateral[0],
-                max_translational_vel=lateral[1],
-                robot_radius=robot_desc.radius,
-                safety_distance=general.safety_distance,
-                goal_radius=general.goal_radius,
-                max_steps=general.max_num_moves_per_eps,
-            )
+        update: dict[str, object] = dict(
+            laser_num_beams=laser.num_beams,
+            laser_angle_min=laser.angle.min,
+            laser_angle_increment=laser.angle.increment,
+            laser_max_range=laser.range,
+            min_linear_vel=linear[0],
+            max_linear_vel=linear[1],
+            min_angular_vel=angular[0],
+            max_angular_vel=angular[1],
+            min_translational_vel=lateral[0],
+            max_translational_vel=lateral[1],
+            robot_radius=robot_desc.radius,
+            safety_distance=general.safety_distance,
+            goal_radius=general.goal_radius,
+            max_steps=general.max_num_moves_per_eps,
         )
+
+        arm = arm_spaces[0] if arm_spaces else None
+        if arm is not None:
+            update.update(
+                arm_controller=arm.controller,
+                arm_joint_names=arm.joint_names,
+                arm_position_limits=arm.position_limits,
+                arm_velocity_limits=arm.velocity_limits,
+            )
+
+        gripper = gripper_spaces[0] if gripper_spaces else None
+        if gripper is not None:
+            update.update(
+                gripper_positions=gripper.positions,
+                gripper_max_effort=gripper.max_effort,
+            )
+
+        parameters = self.config.agent_config.parameters.model_copy(update=update)
 
         update: dict[str, object] = {"robot": robot_cfg.robot_model, "action_space": action_space, "parameters": parameters}
         if not self.config.resume:

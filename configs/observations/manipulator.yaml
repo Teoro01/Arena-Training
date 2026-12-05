@@ -218,7 +218,6 @@ datasources:
   dist_angle_to_goal:
     type: DistAngleToGoalGenerator           # Computes [distance, angle] to goal
 
-
   dist_angle_to_subgoal:
     type: DistAngleToSubgoalGenerator        # Computes [distance, angle] to subgoal
 
@@ -228,10 +227,14 @@ datasources:
 
   
   # Manipulation
-  grasp_dist_angle:
-    type: GraspDistanceAngleGenerator
+  gripper_target_relative_pose:
+    type: GripperTargetRelativePoseGenerator
     params:
       direction_epsilon: 0.05
+
+  grasp_dist_angle:
+    type: GraspDistanceAngleGenerator
+
 
   # Gripper
   grasp_state:
