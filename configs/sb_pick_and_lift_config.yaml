@@ -104,6 +104,11 @@ arena_cfg:
 
   # general training configuration
   general:
+    env_launch_args:
+    - - "task.robots:=scenario"
+      - "task.obstacles:=scenario"
+      - "task.scenario.file:=pick_and_lift"
+      - "task.scenario.linger_after_completion:=true"
     debug_mode: false 
     goal_radius: 0.5 
     max_num_moves_per_eps: 600 
@@ -125,9 +130,9 @@ arena_cfg:
 
   task:
     modes:
-      robots: random
-      obstacles: random
-      modules: staged
+      robots: scenario
+      obstacles: scenario
+      modules: ""
 
   monitoring:
     wandb:
